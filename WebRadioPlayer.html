@@ -51,7 +51,7 @@
 
     <!-- Player section -->
     <div style="margin-bottom:20px;">
-        <button id="play-pause-btn">▶ Play</button>
+        <button id="play-pause-btn" disabled>▶ Play</button>
         
         <!-- Volume slider -->
         <label for="volume">Volume:</label>
@@ -148,6 +148,10 @@
             }
         }
 
+        function enablePlayPauseButton() {
+            document.getElementById('play-pause-btn').disabled = false;
+        }
+
         // Set volume
         function setVolume(volume) {
             player.volume = volume / 100;
@@ -181,6 +185,7 @@
             
             setStation(radioStations[index]);
             player.src = radioStations[index].url;
+            enablePlayPauseButton();
 			playMusic();
             updatePlayButton();
         }
