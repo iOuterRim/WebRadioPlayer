@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Radio Player</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            padding-top: 20px;
+        }
+        
+        .station-header {
+            margin: 30px auto;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .station-button {
+            cursor: pointer;
+            display: inline-block;
+            margin: 15px auto;
+            padding: 20px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background-color: #ffffff;
+        }
+        
+        .station-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with station info -->
+    <div class="station-header" id="station-title">
+        <h2>Web Radio</h2>
+        <p>Please select a radio station.</p>
+        
+        <!-- Placeholder for station logo -->
+        <div style="font-size: 35px; margin-top: 0px;">🎧</div>
+    </div>
+
+    <!-- Player section -->
+    <div style="margin-bottom:20px;">
+        <button id="play-pause-btn">▶ Play</button>
+        
+        <!-- Volume slider -->
+        <label for="volume">Volume:</label>
+        <input type="range" id="volume" min="0" max="100" value="50">
+    </div>
+
+    <!-- Stations list -->
+    <div id="stations-list"></div>
+
+    <script>
+        // Radio stations data (Citation 1 snippet, complete with all stations)
+        const radioStations = [
+            {
+                name: "1.FM - Costa Del Mar",
+                url: "https://strm112.1.fm/costadelmarchillout_mobile_mp3",  // This is a placeholder URL
+                genre: "Chillout & Ambient", 
+                color: "#4a9fe7"
+            },
+            {
+                name: "Klassik Radio - Live",
+                url: "https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3",  // Placeholder URL
+                genre: "Classical & Opera", 
+                color: "#f28b15"
+            },
+            {
+                name: "Absolut Relax",
+                url: "https://absolut-relax.live-sm.absolutradio.de/absolut-relax",  // Placeholder URL
+                genre: "Relax", 
+                color: "#7ecf6e"
+            },
+            {
+                name: "Soma FM - Left Coast 70s",
+                url: "https://ice6.somafm.com/seventies-320-mp3", // This is a placeholder URL
+                genre: "Mellow album rock from the Seventies. Yacht not required.", 
+                color: "#5e6bff"
+            },
+            {
+                name: "1LIVE",
+                url: "http://wdr-1live-live.icecast.wdr.de/wdr/1live/live/mp3/128/stream.mp3",  // Placeholder URL
+                genre: "Pop", 
+                color: "#ff9a76"
+            }
+        ];
+
+        const player = new Audio();
+        
+        let currentStationIndex = 0;
+        let isPlaying = false;
+
+        // Function to update station information (Citation 2 snippet)
+        function setStation(station) {
+            if (station === null) return;
+            
+            // Update the header with current station info
+            const stationTitleDiv = document.getElementById('station-title');
+            stationTitleDiv.innerHTML = `
+                <h2>${station.name}</h2>
+                <p>${station.genre}</p>
+                <div style="font-size: 35px; margin-top: 10px;">🎧</div>
+            `;
+        }
+
+        // Play music (Citation 3 snippet)
+        function playMusic() {
+            player.play();
+            isPlaying = true;
+            updatePlayButton();
+            
+            // Set the volume based on the slider
+            if(player.volume != 1) {
+                setVolume(player.volume);
+            }
+            
+            console.log("Now playing: " + radioStations[currentStationIndex].name);
+        }
+
+        // Pause music
+        function pauseMusic() {
+            player.pause();
+            isPlaying = false;
+            updatePlayButton();
+            
+            console.log("Paused");
+        }
+
+        // Update play button based on state (Citation 3)
+        function updatePlayButton() {
+            const btn = document.getElementById('play-pause-btn');
+            
+            if(isPlaying) {
+                btn.innerHTML = '⏸ Pause';
+            } else {
+                btn.innerHTML = '▶ Play';
+            }
+        }
+
+        // Set volume
+        function setVolume(volume) {
+            player.volume = volume / 100;
+            console.log("Volume: " + (player.volume * 100).toFixed(0));
+        }
+        
+        // Event listeners for player controls
+        
+        document.getElementById('play-pause-btn').addEventListener('click', function() {
+            if (!player.src) {
+                setStation(radioStations[currentStationIndex]);
+                return;
+            }
+            
+            isPlaying ? pauseMusic() : playMusic();
+        });
+
+        // Volume control listener (Citation 3)
+        document.getElementById('volume').addEventListener('input', function(e) {
+            player.volume = e.target.value / 100; 
+            updatePlayButton();
+        });
+        
+        // Function to change station
+        function changeStation(index) {
+            currentStationIndex = index;
+            
+            if(player.src != null && isPlaying) {
+                pauseMusic();
+            }
+            
+            setStation(radioStations[index]);
+            player.src = radioStations[index].url;
+			playMusic();
+            updatePlayButton();
+        }
+
+        // Format station names and add to stations-list
+        const formattedStations = radioStations.map((station, index) => 
+            `<button class="station-button" onclick="changeStation(${index})">${station.name}</button>`
+        ).join('');
+        
+        document.getElementById('stations-list').innerHTML = formattedStations;
+
+        player.addEventListener('error', function() {
+            console.log("Radio stream couldn't be loaded...");
+            alert("Could not load the radio station: " + radioStations[currentStationIndex].name);
+        });
+    </script>
+</body>
+</html>
